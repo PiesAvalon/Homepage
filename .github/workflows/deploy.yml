@@ -48,3 +48,14 @@ jobs:
       - name: Remove deployment key
         if: always()
         run: rm -f ~/.ssh/deploy_key
+
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify live files and notify IndexNow
+        run: python3 scripts/notify_indexnow.py
