@@ -10,3 +10,4 @@ titleTemplate: false
 - [博客](/blog/)
 - [项目](/projects/)
 - [资源](/resources/)
+- <a href="/downloads/xigai-v2.pdf" download="习概汇报v2.pdf">下载习概汇报 v2（PDF）</a>
