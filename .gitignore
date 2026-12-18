@@ -1,14 +1,3 @@
-# Dependencies
-node_modules/
-
-# VitePress build output and cache
-docs/.vitepress/dist/
-docs/.vitepress/cache/
-docs/.vitepress/.temp/
-dist/
-.cache/
-*.tsbuildinfo
-
 # Local environment and credentials
 .env
 .env.*
@@ -17,17 +6,8 @@ dist/
 *.pem
 *.key
 
-# Logs and test artifacts
+# Logs, editors and OS files
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-coverage/
-playwright-report/
-test-results/
-
-# Editor and OS files
 .idea/
 .vscode/
 *.swp

@@ -1,0 +1,96 @@
+body {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: clamp(28px, 6vh, 60px) 6% 64px;
+  background: white;
+  color: black;
+  font: 16px/1.8 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+header a:hover, .back:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+a:focus-visible {
+  outline: 2px solid;
+  outline-offset: 5px;
+}
+
+header, .home, nav a {
+  display: flex;
+  align-items: center;
+}
+
+header {
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.home {
+  gap: 9px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+main {
+  margin-top: clamp(64px, 12vh, 124px);
+}
+
+h1 {
+  margin: 0;
+  font: bold clamp(44px, 8vw, 64px)/1.2 "Songti SC", "Noto Serif CJK SC", serif;
+}
+
+[lang="en"] {
+  font: italic 18px/1.2 Georgia, "Times New Roman", serif;
+}
+
+h1 [lang="en"] {
+  font-size: 0.54em;
+  white-space: nowrap;
+}
+
+p {
+  margin: 24px 0 clamp(40px, 7vh, 72px);
+  font-size: clamp(16px, 2vw, 18px);
+  line-height: 1.95;
+}
+
+p span {
+  display: inline-block;
+}
+
+nav {
+  border-top: 1px solid;
+}
+
+nav a {
+  gap: 14px;
+  padding: clamp(14px, 2.5vh, 20px) 0;
+  border-bottom: 1px solid #ccc;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+nav a::after {
+  content: "→";
+  margin-left: auto;
+  font: 26px/1 Arial, sans-serif;
+}
+
+nav a:hover {
+  border-color: black;
+}
+
+.back {
+  display: inline-block;
+  padding: 8px 0;
+}
