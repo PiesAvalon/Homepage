@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<base href="/network/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计算机网络期末复习</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:1.5em auto;padding:0 1em;max-width:850px;font:17px/1.5 "Times New Roman","Songti SC",SimSun,"Noto Serif CJK SC",serif;color:black;background:white}
+h1,h2{line-height:1.25;margin:0}h1{font-size:1.9em}h2{font-size:1.3em;margin:1em 0 .5em}p{margin:.5em 0}
+a,button{background:none;color:#0000ee;text-decoration:underline;font:inherit;cursor:pointer;border:0;margin:0;padding:0}button:disabled{color:#777;text-decoration:none;cursor:default}
+select,input{font:inherit;background:white;color:black}select{max-width:100%}
+header,nav,.line,.player{display:flex;justify-content:space-between;align-items:baseline;gap:.45em 1em;flex-wrap:wrap}
+header{margin-bottom:.7em}nav{margin:.4em 0 .65em;align-items:center}#pages{display:flex;align-items:baseline;gap:.2em 1.25em;flex-wrap:wrap}#shortPage{font-size:.9em;color:#555}#pages>span{white-space:nowrap}#pageno{width:2.4em;text-align:center;padding:0;border:0;border-bottom:1px solid #999;border-radius:0}
+#slide{display:block;width:100%;text-decoration:none;cursor:zoom-in}#slide img{display:block;width:100%;height:auto;max-height:48vh;object-fit:contain}
+.player{position:sticky;top:0;z-index:2;background:#fff;flex-wrap:nowrap;gap:.8em;padding:.4em 0;align-items:center}
+#position{font-variant-numeric:tabular-nums}#seek{flex:1;min-width:0;cursor:pointer;margin:0;accent-color:#555;height:14px}#speed{font-size:16px;border:0;cursor:pointer}
+#content{padding-bottom:2em}
+section{margin:.75em 0 1.65em;scroll-margin-top:3.5em}
+section .line{margin:0 0 .35em;justify-content:flex-start;gap:.25em .75em;align-items:baseline}
+.line a{margin-left:auto;font-size:.94em}
+.english{font-size:1.12em;line-height:1.48}
+.zh{line-height:1.65}.aside{font-size:.94em;color:#555}
+.live .english{color:#747474}
+.live .done{color:black}
+.live .current{color:transparent;background:linear-gradient(to right,black 0 var(--read),#747474 var(--read) 100%);background-clip:text;-webkit-background-clip:text;text-decoration:underline;text-decoration-color:#555;text-underline-offset:4px;text-decoration-thickness:1px}
+.word{cursor:pointer}.word:hover{text-decoration:underline;text-underline-offset:4px}
+dialog{border:0;max-width:98vw;max-height:98vh;padding:0}dialog::backdrop{background:rgba(0,0,0,.75)}dialog img{display:block;max-width:98vw;max-height:98vh;cursor:zoom-out}
+[hidden]{display:none!important}
+@media(max-width:600px){body{margin:1em auto;padding:0 .8em}h1{font-size:1.45em}nav{gap:.45em .65em}#chapter{max-width:100%}#slide img{max-height:none}#pages{width:100%;gap:.3em .7em;justify-content:space-between}#shortPage{order:1}.english{font-size:1.06em}.line a{margin-left:0}section{margin:1em 0 1.4em}.player{gap:.6em}}
+@media print{header a,nav,.player,dialog{display:none!important}.live .english,.live .current,.line button{color:#000;text-decoration:none}section{break-inside:avoid}body{font-size:12pt}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>计算机网络期末复习</h1><a id="switch" href="#text">完整逐字稿</a></header>
+<nav>
+<select id="chapter" aria-label="章节"></select>
+<span id="pages"><small id="shortPage"></small><span><button id="prev">上一页</button>　<input id="pageno" inputmode="numeric" aria-label="完整版页码" size="3">　<button id="next">下一页</button></span></span>
+</nav>
+<button id="slide" aria-label="放大幻灯片"><img alt=""></button>
+<div class="player"><button id="play" aria-label="播放">播放</button><output id="position">00:00</output><input id="seek" type="range" min="0" max="2030.336" step=".01" value="0" aria-label="录音进度"><select id="speed" aria-label="播放速度"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+<div id="content"></div>
+</main>
+<dialog id="large"><img alt="放大的课件原页"></dialog>
+<audio id="sound" preload="metadata" src="./review.m4a"></audio>
+<script src="./course.js"></script>
+<script>
+
+const $=id=>document.getElementById(id),audio=$('sound'),ch=$('chapter'),box=$('content'),pn=$('pageno'),slide=$('slide'),seek=$('seek'),toggle=$('switch');
+const byKey=new Map(P.map((p,i)=>[p.k,i])),order=['8','7','6','4','5'];
+const escapeHTML=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('K_B⁺','K<sub>B</sub><sup>+</sup>');
+const stamp=s=>[Math.floor(s/60),Math.floor(s%60)].map(v=>String(v).padStart(2,'0')).join(':');
+const start=i=>Math.max(0,W[i][0][2]/1000-.2);
+const indexAt=s=>{let lo=0,hi=T.length;while(lo+1<hi){let m=(lo+hi)>>1;if(start(m)<=s+.001)lo=m;else hi=m}return lo};
+for(const [k,time] of [['8-4','00:57'],['7-28','08:17'],['4-95','27:15'],['5-65','32:46'],['5-97','33:25']]){
+ const p=P[byKey.get(k)],j=T.findIndex(a=>a.t===time);
+ if(j>=0&&!p.tags.includes(j))p.tags.push(j)
+}
+const segmentPage=i=>P.find(p=>p.tags.includes(i))?.k;
+let book=false,page=0,focus=0,active=-1,run=0,painted=-1,words=[],playingIndex=-1;
+const chapterName=c=>'第 '+c+' 章　'+C[c];
+for(const c of order)ch.add(new Option(chapterName(c),c));
+function tagged(i){
+ const s=T[i].en;let p=0,html='';
+ for(const [a,b] of W[i]){html+=escapeHTML(s.slice(p,a))+'<span class="word">'+escapeHTML(s.slice(a,b))+'</span>';p=b}
+ return html+escapeHTML(s.slice(p));
+}
+function piece(i,ref){
+ const a=T[i],k=a.keys[0];
+ let cross=ref&&k?'<a href="#'+k+'" data-page="'+k+'">'+escapeHTML(a.refname)+'</a>':'';
+ let note=['02:34','05:24','06:20','07:35','14:44','17:09','31:17'].includes(a.t)?a.note:'';
+ if(!ref&&P[page].status==='P')note='';
+ return '<section id="s'+i+'" data-i="'+i+'"><div class="line"><button class="time" data-i="'+i+'">'+stamp(W[i][0][2]/1000)+'</button><b>'+escapeHTML(a.title)+'</b>'+cross+'</div><p class="english" lang="en">'+tagged(i)+'</p><p class="zh">'+escapeHTML(a.zh)+'</p>'+(note?'<p class="aside">'+escapeHTML(note)+'</p>':'')+'</section>';
+}
+function clearLive(){
+ if(active>=0){let sec=$('s'+active);if(sec){sec.classList.remove('live');let b=sec.querySelector('button');b.textContent=stamp(W[active][0][2]/1000);b.removeAttribute('aria-pressed')}}
+ for(const w of words){w.classList.remove('current','done');w.style.removeProperty('--read')}
+ active=-1;painted=-1;words=[];
+}
+function updateButton(){
+ const state=audio.paused?'播放':'暂停';
+ $('play').textContent=state;$('play').setAttribute('aria-label',state);
+ if(active>=0&&$('s'+active)){
+  const b=$('s'+active).querySelector('button');
+  b.textContent=(audio.paused?'▶ ':'Ⅱ ')+stamp(W[active][0][2]/1000);
+  b.setAttribute('aria-pressed',String(!audio.paused));
+ }
+}
+function showPage(k,move=true){
+ if(!byKey.has(k))return;
+ clearLive();book=false;page=byKey.get(k);let p=P[page];ch.value=p.c;pn.value=p.p;
+ $('shortPage').textContent=p.r?'缩减版第 '+p.r+' 页':'缩减版未收录';
+ $('pages').hidden=slide.hidden=false;toggle.textContent='完整逐字稿';toggle.href='#text';
+ $('prev').disabled=page===0;$('next').disabled=page===P.length-1;
+ const im=slide.firstElementChild;im.alt=chapterName(p.c)+' 第 '+p.p+' 页 '+p.name;im.src='./slides/'+k+'.webp';
+ let note='';
+ if(p.status==='P')note='<p class="aside">'+escapeHTML(p.desc)+'</p>';
+ if(p.status==='N')note='<p class="aside">本页未单独讲解。</p>';
+ box.innerHTML=note+p.tags.map(i=>piece(i,false)).join('');
+ if(move)window.scrollTo(0,0);
+ paint(false);
+}
+function reveal(i,force=false){
+ const e=$('s'+i);if(!e)return;
+ const a=e.getBoundingClientRect(),top=$('play').parentNode.getBoundingClientRect().bottom;
+ if(force||a.top<top-2||a.top>innerHeight*.73)e.scrollIntoView({block:'start',behavior:'instant'});
+}
+function showText(i,top=false){
+ clearLive();book=true;focus=i;ch.value=T[i].ch;
+ $('pages').hidden=slide.hidden=true;toggle.textContent='逐页对照';toggle.href='#'+(T[i].keys[0]||P[page].k);
+ let last='',s='';
+ for(let j=0;j<T.length;j++){if(last!==T[j].ch){last=T[j].ch;s+='<h2 id="ch'+last+'">'+chapterName(last)+'</h2>'}s+=piece(j,true)}
+ box.innerHTML=s;
+ if(top||i===0)window.scrollTo(0,0);else reveal(i,true);
+ paint(false)
+}
+function matchingKey(i){
+ const a=T[i],keys=a.keys;
+ if(keys.includes(P[page].k)||P[page].tags.includes(i))return P[page].k;
+ if(keys.length)return keys.find(k=>P[byKey.get(k)]?.tags.includes(i))||segmentPage(i)||keys[0];
+ if(a.ref==='S1')return '4-1';
+ if(segmentPage(i))return segmentPage(i);
+ if(a.ch===P[page].c)return P[page].k;
+ return a.ch+'-1';
+}
+function paint(follow){
+ const t=audio.currentTime,ms=t*1000,i=indexAt(t);
+ $('position').value=stamp(t);if(!scrubbing)seek.value=t;
+ if(playingIndex<0&&audio.paused)return;
+ if(i!==playingIndex&&follow&&!audio.paused){
+  if(!book&&!$('s'+i)){
+   const dest=matchingKey(i);
+   if(byKey.has(dest)&&P[byKey.get(dest)].tags.includes(i)){playingIndex=i;showPage(dest);if(innerWidth<600)slide.scrollIntoView({block:'start'})}
+   else{playingIndex=i;showText(i)}
+  }
+  if(book){focus=i;ch.value=T[i].ch;reveal(i)}
+  else if($('s'+i)&&$('s'+i).getBoundingClientRect().top>innerHeight-110)reveal(i,true);
+ }
+ playingIndex=i;
+ const sec=$('s'+i);
+ if(!sec){if(active!==-1)clearLive();return}
+ if(active!==i){
+  clearLive();active=i;sec.classList.add('live');words=[...sec.querySelectorAll('.word')];updateButton();
+ }
+ const marks=W[i];let idx=-1;
+ while(idx+1<marks.length&&ms>=marks[idx+1][2])idx++;
+ if(idx!==painted){
+  words.forEach((w,j)=>{w.classList.toggle('done',j<idx);w.classList.toggle('current',j===idx)});
+  painted=idx
+ }
+ if(idx>=0){
+  const [,,a,b]=marks[idx];
+  const percent=Math.max(0,Math.min(100,(ms-a)*100/Math.max(1,b-a)));
+  words[idx].style.setProperty('--read',percent.toFixed(1)+'%');
+ }
+}
+function animate(){
+ cancelAnimationFrame(run);paint(true);
+ if(!audio.paused)run=requestAnimationFrame(animate)
+}
+function play(){
+ audio.play().catch(()=>{if(audio.error){audio.controls=true;audio.style.display='block'}})
+}
+function setAt(s){
+ audio.currentTime=Math.max(0,Math.min(2030.335,s));
+ playingIndex=indexAt(audio.currentTime);paint(false)
+}
+function choose(i){
+ wordAnchor=null;
+ if(i===playingIndex&&!audio.ended){if(!audio.paused)audio.pause();else play();return}
+ focus=i;setAt(start(i));play();
+}
+$('play').onclick=()=>{
+ if(!audio.paused){audio.pause();return}
+ if(audio.ended){showText(0,true);setAt(0)}
+ else if(playingIndex<0||!$('s'+playingIndex)||(book&&T[playingIndex].ch!==ch.value)){
+  const id=book?focus:P[page].tags[0];if(id!==undefined)setAt(start(id));else showText(indexAt(audio.currentTime))
+ }
+ play();
+};
+audio.onplay=()=>{updateButton();animate()};
+audio.onpause=()=>{cancelAnimationFrame(run);paint(false);updateButton()};
+audio.onseeked=()=>paint(false);audio.ontimeupdate=()=>{if(audio.paused||document.hidden)paint(false)};
+audio.onended=()=>{clearLive();playingIndex=-1;updateButton()};
+$('speed').onchange=e=>{audio.playbackRate=Number(e.target.value)};
+let scrubbing=false,wordAnchor=null;
+seek.oninput=()=>{wordAnchor=null;scrubbing=true;setAt(+seek.value)};
+seek.onchange=()=>{
+ scrubbing=false;const i=indexAt(audio.currentTime);focus=i;
+ if(book){ch.value=T[i].ch;reveal(i,true)}
+ else if(!$('s'+i)){const k=matchingKey(i);if(P[byKey.get(k)].tags.includes(i))showPage(k);else showText(i)}
+ paint(false)
+};
+function openPage(k){
+ if(!byKey.has(k))return;
+ if(k!==P[page].k||book){audio.pause();updateButton()}
+ showPage(k)
+}
+function turn(d){if(!book&&P[page+d])openPage(P[page+d].k)}
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
+pn.onfocus=()=>pn.select();
+pn.onchange=()=>{const k=ch.value+'-'+Number(pn.value);if(byKey.has(k))openPage(k);else pn.value=P[page].p};
+pn.onkeydown=e=>{if(e.key==='Enter')pn.blur()};
+ch.onchange=()=>{
+ if(book){audio.pause();updateButton();focus=T.findIndex(a=>a.ch===ch.value);$('ch'+ch.value).scrollIntoView({block:'start'});window.scrollBy(0,-55)}
+ else openPage(ch.value+'-1')
+};
+toggle.onclick=e=>{
+ e.preventDefault();
+ if(!book)showText(P[page].tags.includes(playingIndex)?playingIndex:(P[page].tags[0]??T.findIndex(a=>a.ch===ch.value)));
+ else openPage(matchingKey(focus))
+};
+box.onclick=e=>{
+ let b=e.target.closest('button.time');if(b){choose(+b.dataset.i);return}
+ const a=e.target.closest('a[data-page]');if(a){e.preventDefault();openPage(a.dataset.page);return}
+ const w=e.target.closest('.word');if(w){let sec=w.closest('section'),i=+sec.dataset.i,j=[...sec.querySelectorAll('.word')].indexOf(w);focus=i;
+ if(wordAnchor===w&&playingIndex===i&&!audio.ended){if(audio.paused)play();else audio.pause();return}
+ wordAnchor=w;setAt(W[i][j][2]/1000);play()}
+};
+slide.onclick=()=>{$('large').firstElementChild.src=slide.firstElementChild.src;$('large').showModal()};
+$('large').onclick=()=>$('large').close();
+document.onkeydown=e=>{
+ if(e.target.matches('input,select,textarea')||$('large').open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1);
+ if(e.code==='Space'&&!e.target.matches('button,a')){e.preventDefault();$('play').click()}
+};
+showPage('8-1')
+</script>
+</body>
+</html>
